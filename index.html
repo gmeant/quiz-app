@@ -1,1 +1,60 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content=width=device-width><title>자동차 정비 퀴즈</title><h1>자동차 정비 퀴즈</h1><p>Q1. 엔진오일을 점검할 때 가장 알맞은 차량 상태는?</p><p>1) 시동을 건 채로 2) 시동을 끄고 잠시 기다린 뒤 3) 가속 페달을 밟은 채로</p>
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자동차 정비 퀴즈</title>
+<style>
+body{font-family:sans-serif;max-width:560px;margin:0 auto;padding:20px;background:#f4f1ea;color:#222}
+h1{font-size:24px}
+.box{background:#fff;padding:20px;border-radius:12px}
+.q{font-size:20px;line-height:1.5;margin:8px 0 16px}
+button.c{display:block;width:100%;text-align:left;font-size:18px;padding:14px;margin:8px 0;border:2px solid #ccc;border-radius:10px;background:#fff}
+button.c.ok{background:#d9f2dd;border-color:#2e9b4b}
+button.c.no{background:#fde0de;border-color:#d64033}
+.msg{margin:12px 0;font-size:17px;line-height:1.5}
+.hint{color:#a8550f;font-weight:bold}
+button.n{font-size:18px;padding:12px 20px;border:0;border-radius:10px;background:#222;color:#fff;margin-top:8px}
+.bar{height:8px;background:#ddd;border-radius:4px;margin-bottom:12px}
+.bar i{display:block;height:8px;background:#2e9b4b;border-radius:4px}
+</style>
+<h1>자동차 정비 퀴즈</h1>
+<div class="box" id="app"></div>
+<script>
+var app=document.getElementById("app");
+var Q=[
+{q:"엔진오일 양을 점검할 때 가장 알맞은 차량 상태는?",c:["시동을 건 채로","시동을 끄고 몇 분 기다린 뒤 평평한 곳에서","가속 페달을 밟은 채로","차를 기울여 세운 채로"],a:1,h:"오일이 엔진 아래로 내려와 고일 시간이 필요해요.",e:"시동을 끄고 오일이 내려온 뒤, 평평한 곳에서 오일 레벨 게이지로 확인합니다."},
+{q:"타이어 공기압을 가장 정확하게 재는 때는?",c:["고속도로를 달린 직후","타이어가 식은 상태에서","한여름 낮 주차 직후","공기를 넣은 직후"],a:1,h:"달리면 타이어 속 공기가 뜨거워져 압력이 올라가요.",e:"주행 전이나 충분히 식은 상태에서 재야 기준 공기압과 비교할 수 있습니다."},
+{q:"배터리 단자를 분리할 때 먼저 떼는 쪽은?",c:["(+) 단자","(-) 단자","아무거나 상관없다","두 개를 동시에"],a:1,h:"공구가 차체에 닿아도 합선이 안 되게 하려면 차체와 이어진 쪽부터예요.",e:"차체에 연결된 (-) 단자를 먼저 분리하고, 연결할 때는 (+)를 먼저 합니다."},
+{q:"브레이크액을 정기적으로 교환해야 하는 가장 큰 이유는?",c:["색이 변하면 보기 싫어서","공기 중 수분을 빨아들여 성능이 떨어져서","온도가 올라가면 줄어들어서","연료와 섞여서"],a:1,h:"브레이크액은 습기를 좋아하는 성질이 있어요.",e:"흡습성 때문에 수분이 섞이면 끓는점이 낮아져 제동력이 떨어질 수 있습니다."},
+{q:"4행정 기관의 작동 순서로 맞는 것은?",c:["압축 - 흡입 - 폭발 - 배기","흡입 - 압축 - 폭발 - 배기","흡입 - 폭발 - 압축 - 배기","배기 - 흡입 - 폭발 - 압축"],a:1,h:"공기를 먼저 들이마셔야 누를 수 있겠죠?",e:"흡입, 압축, 폭발(동력), 배기 순으로 한 사이클이 돌아갑니다."}
+];
+var i=0,score=0,tries=0,wrong=[];
+function show(){
+  var o=Q[i];tries=0;
+  var h='<div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><p>'+(i+1)+' / '+Q.length+'</p><p class="q">'+o.q+'</p>';
+  o.c.forEach(function(t,k){h+='<button class="c" onclick="pick('+k+',this)">'+t+'</button>';});
+  h+='<div class="msg" id="m"></div><div id="nx"></div>';
+  app.innerHTML=h;
+}
+function lockAll(){document.querySelectorAll("button.c").forEach(function(x){x.disabled=true;});}
+function pick(k,b){
+  var o=Q[i],m=document.getElementById("m");
+  if(k==o.a){
+    b.className="c ok";lockAll();
+    m.innerHTML="정답! "+o.e;
+    if(tries==0)score++;
+    document.getElementById("nx").innerHTML='<button class="n" onclick="next()">'+(i==Q.length-1?"결과 보기":"다음 문제")+'</button>';
+  }else{
+    tries++;b.className="c no";b.disabled=true;
+    if(tries==1)wrong.push(i+1);
+    m.innerHTML='<span class="hint">아쉬워요. 힌트: '+o.h+'</span><br>다시 골라 보세요.';
+  }
+}
+function next(){
+  i++;
+  if(i<Q.length){show();return;}
+  app.innerHTML='<h2>결과</h2><p class="q">'+Q.length+"문제 중 "+score+"문제를 한 번에 맞혔어요.</p><p>"+(wrong.length?"다시 볼 문제: "+wrong.join(", ")+"번":"모두 한 번에 맞혔어요!")+'</p><button class="n" onclick="location.reload()">처음부터 다시</button>';
+}
+show();
+</script>
+</html>
